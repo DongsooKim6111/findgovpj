@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Notice } from '../data/notices'
 import { formatDate, startOfToday, statusLabel } from '../lib/dates'
+import { FOCUS_NAME, focusTasks, isFocusNotice, isFocusTask } from '../lib/focus'
 
 const SECTIONS = [
   { id: 'overview', label: '한눈에 보기' },
@@ -25,8 +26,16 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
     }
   }, [n])
 
-  const fields = ['전체', ...Array.from(new Set(n.tasks.map((t) => t.field)))]
-  const tasks = field === '전체' ? n.tasks : n.tasks.filter((t) => t.field === field)
+  const focusList = focusTasks(n)
+  const noticeIsFocus = isFocusNotice(n)
+  const FOCUS_CHIP = `${FOCUS_NAME} 관련`
+  const fields = [
+    '전체',
+    ...(focusList.length > 0 ? [FOCUS_CHIP] : []),
+    ...Array.from(new Set(n.tasks.map((t) => t.field))),
+  ]
+  const tasks =
+    field === '전체' ? n.tasks : field === FOCUS_CHIP ? focusList : n.tasks.filter((t) => t.field === field)
   const totalScore = n.evaluation.reduce((s, e) => s + e.score, 0)
 
   return (
@@ -40,7 +49,7 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
             <span className="cat cat-light">공고 요약</span>
             <span className={`badge ${st.cls}`}>{st.status === '마감' ? '접수 마감' : st.label}</span>
           </div>
-          <h1>{n.title}</h1>
+          <h1 className={noticeIsFocus ? 'focus-title-light' : ''}>{n.title}</h1>
           <p className="notice-meta">
             {n.noticeNo} · {n.ministry} · 전문기관 {n.agency} · 공고일 {formatDate(n.announcedAt)}
           </p>
@@ -175,6 +184,20 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
           <h2>
             지원 대상 과제 <span className="muted">{n.tasks.length}개</span>
           </h2>
+          <div className={`focus-box ${focusList.length > 0 ? 'focus-box-hit' : ''}`}>
+            <p className="focus-box-title">{FOCUS_NAME} 관련 과제</p>
+            {focusList.length > 0 ? (
+              <p>
+                <strong>{focusList.length}개</strong> 과제가 해당돼요. 아래 표에서 <span className="focus-title">빨간 제목</span>으로
+                표시했어요.
+              </p>
+            ) : (
+              <p>
+                이 공고에는 해당하는 과제가 없어요. 공고문 전체에서 OHT, 호이스트, 반송, 물류, 이송, AGV·AMR 같은 표현을 찾지
+                못했어요.
+              </p>
+            )}
+          </div>
           <div className="chips">
             {fields.map((f) => (
               <button key={f} className={`chip ${field === f ? 'chip-on' : ''}`} onClick={() => setField(f)} aria-pressed={field === f}>
@@ -198,7 +221,7 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
                 {tasks.map((t) => (
                   <tr key={t.no}>
                     <td className="num">{t.no}</td>
-                    <td className="task-title">
+                    <td className={`task-title ${isFocusTask(t) ? 'focus-title' : ''}`}>
                       {t.title}
                       <span className="task-field">{t.field}</span>
                     </td>

@@ -9,6 +9,7 @@ export type NoticeTask = {
   budget: number // 백만 원
   months: number
   type: '혁신제품' | '원천기술'
+  focus?: boolean // 물류자동화·OHT 관련 여부를 직접 지정 (없으면 제목 키워드로 자동 판단)
 }
 
 export type Notice = {

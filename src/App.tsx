@@ -4,6 +4,13 @@ import { notices } from './data/notices'
 import { formatDate, parseDate, startOfToday, statusLabel, getStatus as getStatusRaw, type Status } from './lib/dates'
 import NoticePage from './pages/NoticePage'
 import SiteHeader from './components/SiteHeader'
+import { isFocusNotice, isFocusText } from './lib/focus'
+
+function isFocusProgram(p: Program) {
+  if (isFocusText([p.title, p.summary, ...p.tags].join(' '))) return true
+  const n = p.noticeId ? notices.find((x) => x.id === p.noticeId) : undefined
+  return n ? isFocusNotice(n) : false
+}
 
 type SortKey = 'deadline' | 'latest'
 
@@ -182,7 +189,7 @@ function ProgramCard({ program: p, today, onOpen }: { program: Program; today: D
         </span>
         <StatusBadge program={p} today={today} />
       </div>
-      <h3>{p.title}</h3>
+      <h3 className={isFocusProgram(p) ? 'focus-title' : ''}>{p.title}</h3>
       <p className="agency">{p.agency}</p>
       <p className="summary">{p.summary}</p>
       <dl className="meta">
@@ -234,7 +241,9 @@ function DetailModal({ program: p, today, onClose }: { program: Program; today: 
           <span className="cat">{p.category}</span>
           <StatusBadge program={p} today={today} />
         </div>
-        <h2 id="modal-title">{p.title}</h2>
+        <h2 id="modal-title" className={isFocusProgram(p) ? 'focus-title' : ''}>
+          {p.title}
+        </h2>
         <p className="agency">{p.agency}</p>
         <p className="modal-summary">{p.summary}</p>
         <dl className="detail">

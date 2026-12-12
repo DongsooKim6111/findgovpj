@@ -1235,3 +1235,42 @@ td.num {
     padding: 8px;
   }
 }
+
+/* ===== 관심 분야(물류자동화 · OHT) 강조 ===== */
+.focus-title,
+.card h3.focus-title,
+.dropdown-item-title.focus-title,
+.task-table td.focus-title {
+  color: var(--urgent);
+}
+
+.focus-title-light {
+  color: #ffb4ac;
+}
+
+.focus-box {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.focus-box-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.focus-box-hit {
+  background: var(--urgent-soft);
+  border: 1px solid #f5c2bd;
+  color: #7a231b;
+}
+
+.focus-box-hit .focus-box-title {
+  color: var(--urgent);
+}

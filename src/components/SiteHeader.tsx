@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { notices } from '../data/notices'
 import { formatDate, startOfToday, statusLabel } from '../lib/dates'
+import { isFocusNotice } from '../lib/focus'
 
 export default function SiteHeader({ currentNoticeId }: { currentNoticeId?: string }) {
   const [open, setOpen] = useState(false)
@@ -73,7 +74,7 @@ export default function SiteHeader({ currentNoticeId }: { currentNoticeId?: stri
                         className={`dropdown-item ${n.id === currentNoticeId ? 'dropdown-item-on' : ''}`}
                         onClick={() => setOpen(false)}
                       >
-                        <span className="dropdown-item-title">{n.title}</span>
+                        <span className={`dropdown-item-title ${isFocusNotice(n) ? 'focus-title' : ''}`}>{n.title}</span>
                         <span className="dropdown-item-meta">
                           <span className={`badge ${st.cls}`}>{st.status === '마감' ? '마감' : st.label}</span>
                           {n.ministry} · 마감 {formatDate(n.applyEnd)}
