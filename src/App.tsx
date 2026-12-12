@@ -3,6 +3,7 @@ import { CATEGORIES, REGIONS, programs, type Category, type Program } from './da
 import { notices } from './data/notices'
 import { formatDate, parseDate, startOfToday, statusLabel, getStatus as getStatusRaw, type Status } from './lib/dates'
 import NoticePage from './pages/NoticePage'
+import SiteHeader from './components/SiteHeader'
 
 type SortKey = 'deadline' | 'latest'
 
@@ -22,8 +23,12 @@ export default function App() {
   const hash = useHashRoute()
   const noticeId = hash.match(/^#\/notice\/([\w-]+)/)?.[1]
   const notice = noticeId ? notices.find((n) => n.id === noticeId) : undefined
-  if (notice) return <NoticePage notice={notice} />
-  return <ListPage />
+  return (
+    <>
+      <SiteHeader currentNoticeId={notice?.id} />
+      {notice ? <NoticePage notice={notice} /> : <ListPage />}
+    </>
+  )
 }
 
 function ListPage() {
