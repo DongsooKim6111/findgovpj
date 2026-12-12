@@ -1,4 +1,5 @@
-// 예시 데이터입니다. 실제 공고가 아니며, 나중에 공공데이터 API로 바꿀 자리예요.
+// 제목에 "(예시)"가 붙은 항목은 화면 확인용 예시 데이터예요. 실제 공고가 아니에요.
+// noticeId가 있는 항목은 실제 공고문을 요약한 페이지(notices.ts)와 연결돼요.
 
 export type Category = '창업' | 'R&D' | '고용' | '수출' | '교육' | '문화'
 
@@ -14,6 +15,7 @@ export type Program = {
   endDate: string // YYYY-MM-DD
   summary: string
   tags: string[]
+  noticeId?: string // 공고문 요약 페이지가 있으면 notices.ts의 id
 }
 
 export const CATEGORIES: Category[] = ['창업', 'R&D', '고용', '수출', '교육', '문화']
@@ -21,6 +23,20 @@ export const CATEGORIES: Category[] = ['창업', 'R&D', '고용', '수출', '교
 export const REGIONS = ['전국', '서울', '경기', '부산', '대구', '광주', '대전', '제주']
 
 export const programs: Program[] = [
+  {
+    id: 'machinery-2026-2',
+    title: '2026년도 2차 기계장비산업기술개발사업 신규지원 대상과제',
+    agency: '산업통상부 · 한국산업기술기획평가원',
+    category: 'R&D',
+    target: '기업·대학·연구기관 등 (주관 기업은 법인 + 기업부설연구소 필수)',
+    region: '전국',
+    amount: '총 223억 원 · 17개 과제',
+    startDate: '2026-08-19',
+    endDate: '2026-09-09',
+    summary: '주력산업 제조현장에 쓰일 업종별 제조AI와 기계·장비 핵심기술을 개발·실증하는 R&D 과제를 지원합니다.',
+    tags: ['제조AI', 'AI팩토리', '기계장비', '실증'],
+    noticeId: 'machinery-2026-2',
+  },
   {
     id: 'p001',
     title: '예비창업자 사업화 지원 (예시)',

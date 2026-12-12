@@ -1,38 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, REGIONS, programs, type Category, type Program } from './data/programs'
+import { notices } from './data/notices'
+import { formatDate, parseDate, startOfToday, statusLabel, getStatus as getStatusRaw, type Status } from './lib/dates'
+import NoticePage from './pages/NoticePage'
 
-type Status = '접수중' | '접수예정' | '마감'
 type SortKey = 'deadline' | 'latest'
 
-const DAY = 24 * 60 * 60 * 1000
+const getStatus = (p: Program, today: Date) => getStatusRaw(p.startDate, p.endDate, today)
 
-function startOfToday() {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
-function parseDate(s: string) {
-  const [y, m, d] = s.split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
-
-function getStatus(p: Program, today: Date): Status {
-  if (today < parseDate(p.startDate)) return '접수예정'
-  if (today > parseDate(p.endDate)) return '마감'
-  return '접수중'
-}
-
-function daysLeft(p: Program, today: Date) {
-  return Math.round((parseDate(p.endDate).getTime() - today.getTime()) / DAY)
-}
-
-function formatDate(s: string) {
-  const d = parseDate(s)
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
+function useHashRoute() {
+  const [hash, setHash] = useState(() => window.location.hash)
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  return hash
 }
 
 export default function App() {
+  const hash = useHashRoute()
+  const noticeId = hash.match(/^#\/notice\/([\w-]+)/)?.[1]
+  const notice = noticeId ? notices.find((n) => n.id === noticeId) : undefined
+  if (notice) return <NoticePage notice={notice} />
+  return <ListPage />
+}
+
+function ListPage() {
   const today = useMemo(startOfToday, [])
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | '전체'>('전체')
@@ -159,7 +153,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        현재 보이는 공고는 모두 화면 확인용 <strong>예시 데이터</strong>예요. 실제 신청은 각 기관의 공식 공고를 확인하세요.
+        제목에 "(예시)"가 붙은 공고는 화면 확인용 <strong>예시 데이터</strong>예요. 실제 신청은 각 기관의 공식 공고를 확인하세요.
       </footer>
 
       {selected && <DetailModal program={selected} today={today} onClose={() => setSelected(null)} />}
@@ -168,11 +162,7 @@ export default function App() {
 }
 
 function StatusBadge({ program, today }: { program: Program; today: Date }) {
-  const status = getStatus(program, today)
-  const left = daysLeft(program, today)
-  const label = status === '접수중' ? (left === 0 ? 'D-DAY' : `D-${left}`) : status
-  const cls =
-    status === '접수중' ? (left <= 7 ? 'badge-urgent' : 'badge-open') : status === '접수예정' ? 'badge-soon' : 'badge-closed'
+  const { label, cls } = statusLabel(program.startDate, program.endDate, today)
   return <span className={`badge ${cls}`}>{label}</span>
 }
 
@@ -181,7 +171,10 @@ function ProgramCard({ program: p, today, onOpen }: { program: Program; today: D
   return (
     <button className={`card ${closed ? 'card-closed' : ''}`} onClick={onOpen}>
       <div className="card-top">
-        <span className="cat">{p.category}</span>
+        <span className="card-tags">
+          <span className="cat">{p.category}</span>
+          {p.noticeId && <span className="cat cat-notice">공고 요약</span>}
+        </span>
         <StatusBadge program={p} today={today} />
       </div>
       <h3>{p.title}</h3>
@@ -258,7 +251,13 @@ function DetailModal({ program: p, today, onClose }: { program: Program; today: 
             </span>
           ))}
         </div>
-        <p className="notice">예시 데이터라 신청 링크는 아직 없어요.</p>
+        {p.noticeId ? (
+          <a className="cta cta-block" href={`#/notice/${p.noticeId}`} onClick={onClose}>
+            공고문 요약 보기 →
+          </a>
+        ) : (
+          <p className="notice">예시 데이터라 신청 링크는 아직 없어요.</p>
+        )}
       </div>
     </div>
   )
