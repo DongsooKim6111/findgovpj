@@ -1274,3 +1274,25 @@ td.num {
 .focus-box-hit .focus-box-title {
   color: var(--urgent);
 }
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--urgent);
+  margin-right: 4px;
+}
+
+.legend .focus-title {
+  font-weight: 700;
+}

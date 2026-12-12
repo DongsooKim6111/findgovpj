@@ -3,6 +3,9 @@ import type { Notice } from '../data/notices'
 import { formatDate, startOfToday, statusLabel } from '../lib/dates'
 import { FOCUS_NAME, focusTasks, isFocusNotice, isFocusTask } from '../lib/focus'
 
+// 과제명에 'AI'가 들어간 과제는 지원 대상 과제 표에서 빨간색으로 표시해요.
+const isAiTask = (title: string) => /AI/.test(title)
+
 const SECTIONS = [
   { id: 'overview', label: '한눈에 보기' },
   { id: 'budget', label: '지원 규모' },
@@ -205,6 +208,11 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
               </button>
             ))}
           </div>
+          <p className="legend">
+            <span className="legend-dot" aria-hidden />
+            <span className="focus-title">빨간색 과제명</span>은 과제명에 'AI'가 들어간 과제예요 (
+            {n.tasks.filter((t) => isAiTask(t.title)).length}개).
+          </p>
           <div className="table-wrap">
             <table className="task-table">
               <thead>
@@ -221,7 +229,7 @@ export default function NoticePage({ notice: n }: { notice: Notice }) {
                 {tasks.map((t) => (
                   <tr key={t.no}>
                     <td className="num">{t.no}</td>
-                    <td className={`task-title ${isFocusTask(t) ? 'focus-title' : ''}`}>
+                    <td className={`task-title ${isFocusTask(t) || isAiTask(t.title) ? 'focus-title' : ''}`}>
                       {t.title}
                       <span className="task-field">{t.field}</span>
                     </td>
