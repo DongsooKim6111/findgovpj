@@ -1,4 +1,4 @@
-import {useState, useRef} from 'react'
+import {useState} from 'react'
 import './analysis.css'
 
 const tracks = [
@@ -30,7 +30,7 @@ const filters = [
  /첨단\s*제조|스마트\s*(공장|제조|팩토리)|제조\s*(AI|자동화|혁신)|공정\s*자동화|지능형\s*제조/i
 ]
 const indirect = [/물류|이송|반송|소부장|예지\s*보전|디지털\s*트윈/,/소부장|국가전략기술/,/자동화|로봇|물류|디지털\s*트윈|제조/]
-function parse(raw:string){
+export function parse(raw:string){
  const lines=raw.normalize('NFKC').split(/\n|(?<=다\.)\s+/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean)
  const find=(re:RegExp)=>lines.find(s=>re.test(s))
  const collect=(re:RegExp)=>[...new Set(lines.flatMap((s,i)=>re.test(s)?[lines.slice(Math.max(0,i-1),i+2).join(' · ')]:[]))]
@@ -65,18 +65,10 @@ function Funding(){
  <strong>정부 {t[2]} 원</strong><strong>기업 최소 약 {won(company)}</strong><strong>그중 현금 최소 약 {won(company/10)}</strong></div>
  <small>정부 한도와 최대 비율을 적용한 예시입니다. 기업 부담액 중 10% 이상은 현금이며, 금액은 각각 만 원 단위로 올림했습니다.</small></>
 }
-export default function Analysis(){
- const dialog=useRef<HTMLDialogElement>(null)
- const [raw,setRaw]=useState('')
- const [data,setData]=useState<ReturnType<typeof parse>|null>(null)
- const [version,bump]=useState(0)
- function show(next:typeof data){setData(next);bump(v=>v+1);dialog.current?.close();window.scrollTo(0,0)}
- return <div className="gov">
- <header><div><b><span>◆</span> 지원사업 찾기</b><a href="#/">전체 목록 ↗</a></div></header>
- <main key={version}>
- <div className="top"><div><small>디앤디  /  OHT 시스템</small><h1>정부지원사업 공고 분석</h1></div>
- <div>{data&&<button className="more" onClick={()=>{setRaw('');show(null)}}>예시 보기</button>}<button onClick={()=>dialog.current?.showModal()}>＋ 새 공고 분석</button></div></div>
- <article><small>{data?'붙여넣은 공고  /  키워드 분석':'분석 예시  /  중소벤처기업부 제2025-24호  ·  2025.01.17'}</small>
+export default function Analysis({data}:{data:ReturnType<typeof parse>|null}){
+ return <div className="gov"><main>
+ <a href="#/">← 공고 분석 목록</a>
+ <article><small>{data?'붙여넣은 공고  /  키워드 분석':'중소벤처기업부 제2025-24호  ·  2025.01.17'}</small>
  <h2>{data?data.title:'2025년도 중소기업기술혁신개발사업 시행계획 공고'}</h2>
  <p>{data?'관련 문구를 원문에서 추렸습니다. 제외 조건과 지원 대상은 앞뒤 문맥을 대조하세요.':'두 차수 모두 접수 마감  ·  OHT 신청 가능 여부는 붙임2의 세부 전략품목 확인 필요'}</p></article>
  <div className="sectors">{(data?.sectors||opinions).map(([status,note],i)=><section key={i}><small>0{i+1}　{groups[i]}</small><h3>{status}</h3><p>{note}</p></section>)}</div>
@@ -88,10 +80,5 @@ export default function Analysis(){
  <section><h3><em>06</em> 신청 조건 및 유의사항</h3>{data?<Evidence items={data.rules}/>:checks.map(s=><label key={s}><input type="checkbox"/>{s}</label>)}</section>
  <small>{data?'자동 추출 결과는 지원 자격 판정이 아닙니다. 표의 행과 열이 복사 과정에서 분리될 수 있습니다.':'제공된 공고 본문 3~5절 및 8절 기준 · 붙임 자료 미포함 · 분야 적합성은 검토 의견입니다.'}</small>
  </main>
- <dialog ref={dialog}><form onSubmit={e=>{e.preventDefault();if(raw.trim())show(parse(raw))}}>
- <h3>새 공고 분석</h3><p>제목부터 신청 조건까지 본문을 붙여넣으세요. 줄바꿈을 유지하면 원문 확인이 쉽습니다.</p>
- <textarea aria-label="공고문 본문" placeholder="공고문을 여기에 붙여넣으세요" value={raw} onChange={e=>setRaw(e.target.value)}/>
- <small>브라우저에서만 분석합니다. 새로고침하면 입력 내용이 사라집니다.</small>
- <div><button type="button" className="more" onClick={()=>setRaw('')}>내용 지우기</button><button type="button" className="more" onClick={()=>dialog.current?.close()}>취소</button><button disabled={!raw.trim()}>분석하기</button></div>
- </form></dialog></div>
+ </div>
 }
