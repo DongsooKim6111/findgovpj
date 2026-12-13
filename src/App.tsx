@@ -1,3 +1,4 @@
+import Analysis from "./Analysis"
 import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, REGIONS, programs, type Category, type Program } from './data/programs'
 import { notices } from './data/notices'
@@ -28,11 +29,13 @@ function useHashRoute() {
 
 export default function App() {
   const hash = useHashRoute()
+  if (!hash || hash === "#/analysis") return <Analysis />
   const noticeId = hash.match(/^#\/notice\/([\w-]+)/)?.[1]
   const notice = noticeId ? notices.find((n) => n.id === noticeId) : undefined
   return (
     <>
       <SiteHeader currentNoticeId={notice?.id} />
+      <a className="analysis-back" href="#/analysis">← 공고 분석으로 돌아가기</a>
       {notice ? <NoticePage notice={notice} /> : <ListPage />}
     </>
   )
