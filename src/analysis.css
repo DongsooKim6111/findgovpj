@@ -50,3 +50,9 @@
 .archive li strong{color:#162943;font-size:clamp(16px,2vw,20px);display:block;margin-top:4px}
 .archive li small{font-weight:500}
 .archive li span{font-size:24px}
+.archive .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.archive .controls button{margin:0;white-space:nowrap}
+.archive li:has(.controls){display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(16px,3vw,32px)}
+.archive li .controls{flex-shrink:0}
+.archive button.remove{background:#fff2f1;color:#b42318;border:1px solid #ffc9c5;padding:10px 16px}
+@media(max-width:620px){.archive li:has(.controls){flex-direction:column;align-items:stretch}.archive li .controls{justify-content:flex-end}}
