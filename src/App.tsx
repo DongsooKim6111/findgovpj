@@ -1,3 +1,4 @@
+import PdfInput from './PdfInput'
 import {useEffect, useRef, useState} from 'react'
 import Analysis, {parse} from './Analysis'
 import {notices} from './data/notices'
@@ -43,7 +44,14 @@ export default function App(){
 
 function Index({entries,unavailable,onSave,trash}:{trash:Set<string>;entries:Entry[];unavailable:boolean;onSave:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null)
- const [raw,setRaw]=useState('')
+ const [pdfMode,setMode]=useState(false)
+ const [extracted,setExtracted]=useState('')
+ const [pasted,setPasted]=useState('')
+ const raw=pdfMode?extracted:pasted
+ const setRaw=pdfMode?setExtracted:setPasted
+ const [reading,setReading]=useState(false)
+ const [attempt,restart]=useState(0)
+
  const [error,setError]=useState('')
  const rows=[
   ...entries.map(e=>({title:e.title,meta:'분석일 '+new Date(e.date).toLocaleDateString('ko-KR'),href:'#/analysis/'+e.id})),
@@ -76,7 +84,7 @@ function Index({entries,unavailable,onSave,trash}:{trash:Set<string>;entries:Ent
  }
  function save(){
   const text=raw.trim()
-  if(!text)return
+  if(!text||reading)return
   const existing=entries.find(e=>e.raw===text)
   const id=existing?.id??crypto.randomUUID()
   try{
@@ -110,11 +118,15 @@ function Index({entries,unavailable,onSave,trash}:{trash:Set<string>;entries:Ent
   </li>
  })}</ul>}
  </main>
- <dialog ref={dialog}><form onSubmit={e=>{e.preventDefault();save()}}>
- <h3>새 공고 분석</h3><p>제목과 본문을 줄바꿈을 유지해 붙여넣으세요.</p>
- <textarea aria-label="공고문 본문" placeholder="공고문을 여기에 붙여넣으세요" value={raw} onChange={e=>setRaw(e.target.value)}/>
- <small>입력한 공고는 이 기기의 현재 브라우저에만 저장됩니다. 사이트 데이터를 삭제하면 저장한 공고도 사라집니다.</small>
+ <dialog ref={dialog} onClose={()=>restart(n=>n+1)}><form onSubmit={e=>{e.preventDefault();save()}}>
+ <h3>새 공고 분석</h3>
+ <nav style={{display:'flex',gap:6,marginBottom:12}}>
+ <button type="button" className={pdfMode?'more':''} aria-pressed={!pdfMode} onClick={()=>{setMode(false);setError('')}}>본문 붙여넣기</button>
+ <button type="button" className={pdfMode?'':'more'} aria-pressed={pdfMode} onClick={()=>{setMode(true);setError('')}}>PDF 업로드</button></nav>
+ {pdfMode?<PdfInput key={attempt} onText={setExtracted} onBusy={setReading}/>:<p>제목과 본문을 줄바꿈을 유지해 붙여넣으세요.</p>}
+ <textarea disabled={reading} aria-label="공고문 본문" placeholder={pdfMode?"추출한 본문을 확인하고 수정할 수 있습니다.":"공고문을 여기에 붙여넣으세요"} value={raw} onChange={e=>setRaw(e.target.value)}/>
+ <small>PDF는 서버에 전송하지 않습니다. 분석한 본문만 이 브라우저에 저장됩니다. 사이트 데이터를 삭제하면 저장한 공고도 사라집니다.</small>
  {error&&<p role="alert">{error}</p>}
- <div><button type="button" className="more" onClick={()=>setRaw('')}>내용 지우기</button><button type="button" className="more" onClick={()=>dialog.current?.close()}>취소</button><button disabled={!raw.trim()}>분석하기</button></div>
+ <div><button type="button" className="more" onClick={()=>{restart(n=>n+1);setRaw('');setError('')}}>내용 지우기</button><button type="button" className="more" onClick={()=>dialog.current?.close()}>취소</button><button disabled={reading||!raw.trim()}>분석하기</button></div>
  </form></dialog></div>
 }
